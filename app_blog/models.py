@@ -4,6 +4,9 @@ from django.conf import settings
 class BlogCategory(Base):
     title=models.CharField(max_length=200)
 
+    class Meta:
+        ordering = ['id']
+
     def __str__(self):
         return self.title
 class Content(Base):
@@ -16,7 +19,4 @@ class Content(Base):
 
     def __str__(self):
         return  self.heading
-    
-    
-    
     

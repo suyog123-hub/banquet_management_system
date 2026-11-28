@@ -1,6 +1,9 @@
-from .models import contact
 from django.contrib import admin
+from .models import Contact
 
-@admin.register(contact)
-class contactAdmin(admin.ModelAdmin):
-    list_display=['name','email','message','phone']
+
+@admin.register(Contact)
+class ContactAdmin(admin.ModelAdmin):
+    list_display = ['name', 'email', 'phone', 'created_at']
+    search_fields = ['name', 'email']
+    readonly_fields = ['created_at']

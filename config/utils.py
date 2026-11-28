@@ -14,15 +14,6 @@ def store_otp(user_id, otp, purpose):
     cache_key = f"otp:{user_id}"
     cache.set(cache_key, {"otp": otp, "purpose": purpose}, timeout=600)
 
-    
-def send_otp_email(email, otp):
-    send_mail(
-        subject="Your verification code",
-        message=f"Your OTP code is {otp}",
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-    )
-
 def verify_otp(user_id, otp, expected_purpose):
     cache_key = f"otp:{user_id}"
     stored_data = cache.get(cache_key)
@@ -38,6 +29,27 @@ def verify_otp(user_id, otp, expected_purpose):
 
     cache.delete(cache_key)
     return True, None
+    
+def send_otp_email(email, otp):
+    send_mail(
+        subject="Your verification code",
+        message=f"Your OTP code is {otp}",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[email],
+    )
+
+def validate_password_strength(value):
+    errors = []
+    if len(value) < 8:
+        errors.append("Password must be at least 8 characters long.")
+    if not any(char.isdigit() for char in value):
+        errors.append("Password must contain at least one number.")
+    if not any(char.isupper() for char in value):
+        errors.append("Password must contain at least one uppercase letter.")
+    return errors
+
+
+
 
 def generate_reset_token(email):
     # Combine email + UUID
