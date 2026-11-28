@@ -17,8 +17,6 @@ def _user_queryset_for(user):
     if user.role == "staff":
         return User.objects.filter(organization=user.organization)
     return User.objects.filter(id=user.id)
-
-
 class UserListAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
