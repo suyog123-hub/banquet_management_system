@@ -22,7 +22,7 @@ from config.response import (
 from config.logging import *
 
 class LogoutAPIView(APIView):
-    authentication_classes = JWTAuthentication
+    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
