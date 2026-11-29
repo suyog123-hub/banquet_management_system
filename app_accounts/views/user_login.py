@@ -92,7 +92,7 @@ class LoginAPIView(APIView):
 
                 return error_response(message="Invalid Credentials")
 
-            return validation_error_response(message="Invalid request data")
+            return validation_error_response(errors=serializer.errors, message="Invalid request data")
 
         except Exception as e:
             logger.error(str(e), exc_info=True)
