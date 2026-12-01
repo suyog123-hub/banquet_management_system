@@ -15,3 +15,7 @@ class LoginViewThrottle(AnonRateThrottle):
 class ChangePasswordThrottle(UserRateThrottle):
     scope = "change_password"
     rate = "3/90d"  # 3 password changes per 90 days per user
+
+class PasswordResetThrottle(AnonRateThrottle):
+    scope = "password_reset"
+    rate = "5/hour"  # 5 requests per hour per anonymous IP

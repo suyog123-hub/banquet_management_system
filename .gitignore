@@ -1,14 +1,44 @@
+# Byte-compiled / optimized
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Django
-db.sqlite3
-media/
-staticfiles/
-
-# Virtual environment
+# Virtual environments
 venv/
+env/
+.venv/
+
+# Environment
 .env
-debug.log
-*.log
+
+# Static files
+staticfiles/
+media/
+
+# Database
+db.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# pytest
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/

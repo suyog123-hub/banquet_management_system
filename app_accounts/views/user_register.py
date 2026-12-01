@@ -9,6 +9,7 @@ from threading import Thread
 from django.conf import settings
 from config.response import (
     created_response,
+    success_response,
     error_response,
     validation_error_response,
     server_error_response,
@@ -27,11 +28,9 @@ class StaffRegisterAPIView(APIView):
             data = request.data.copy()
             # making a copy of request.data and enforcing role as staff for organization validation
             data['role'] = "staff"
-            serializer = UserRegistrationSerializer(data=data)
+            serializer = UserRegistrationSerializer(data=data, context={"request": request})
             if serializer.is_valid():
-                validated_data = serializer.validated_data
-                validated_data.pop("confirm_password")
-                user = User.objects.create_staff(creator=request.user, **serializer.validated_data)
+                user = serializer.save()
                 # for sending emails
                 subject = "Thankyou Mail !!!"
                 message = f"""
@@ -65,7 +64,11 @@ class RegisterUserAPIView(APIView):
     throttle_classes = [RegisterViewThrottle]
     def post(self, request):
         try:
-            serializer = UserRegistrationSerializer(data = request.data)
+            data = request.data.copy()
+            # Public registration always creates a regular 'user' role account,
+            # regardless of what the client sends.
+            data['role'] = "user"
+            serializer = UserRegistrationSerializer(data=data, context={"request": request})
             if serializer.is_valid():
                 user = serializer.save()
                 user.is_active=False
@@ -88,6 +91,7 @@ class RegisterUserAPIView(APIView):
         
         
 class ResendOTPAPIView(APIView):
+    permission_classes = [AllowAny]
     throttle_classes = [OTPResendThrottle]
 
     def post(self, request):
@@ -109,7 +113,7 @@ class ResendOTPAPIView(APIView):
                     )
             thread.start()
 
-            return created_response(message="New OTP sent successfully")
+            return success_response(message="New OTP sent successfully")
         except Exception as e:
             logger.error(str(e), exc_info=True)
             return server_error_response()

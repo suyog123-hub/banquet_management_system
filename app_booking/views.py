@@ -1,34 +1,42 @@
-from django.shortcuts import render
 from .serializer import BookingmodelSerializer
 from .models import Bookingmodel
-from rest_framework.views import  APIView
-from config.permission import SuperAdminAll_StaffGetPost_userPost
-from config.response import *
-from rest_framework import serializers
-from config.pagination import Detailpage
-from rest_framework.permissions import AllowAny
-from rest_framework import status
-# Create your views here.
+from rest_framework.views import APIView
+from config.permission import SuperAdminAllStaffGetPostUserPost
+from config.response import success_response, validation_error_response, server_error_response
+from config.pagination import DetailPagination
+from config.logging import logger
 
 
 class Bookingview(APIView):
-    pagination_class = Detailpage
-    permission_classes =[SuperAdminAll_StaffGetPost_userPost]
-    def get(self,request):
-        content = Bookingmodel.objects.all().order_by('id')
-        paginator = self.pagination_class()
-        page = paginator.paginate_queryset(content, request)
-        serializer = BookingmodelSerializer(page, many=True)
-        return paginator.get_paginated_response(serializer.data)
-    
+    pagination_class = DetailPagination
+    permission_classes = [SuperAdminAllStaffGetPostUserPost]
+
+    def get(self, request):
+        try:
+            user = request.user
+            if user.role in ("admin", "superadmin"):
+                queryset = Bookingmodel.objects.all()
+            elif user.role == "staff":
+                queryset = Bookingmodel.objects.filter(user__organization=user.organization)
+            else:
+                queryset = Bookingmodel.objects.filter(user=user)
+
+            queryset = queryset.order_by('-booking_time')
+            paginator = self.pagination_class()
+            page = paginator.paginate_queryset(queryset, request)
+            serializer = BookingmodelSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+        except Exception:
+            logger.error("Booking list error", exc_info=True)
+            return server_error_response()
+
     def post(self, request):
         try:
-            serializer = BookingmodelSerializer(data=request.data,context={"request":request})
+            serializer = BookingmodelSerializer(data=request.data, context={"request": request})
             if serializer.is_valid():
                 serializer.save()
-                return success_response("Data post successfully",serializer.data)
-            return validation_error_response(serializer.errors)
-        except Exception as e:
-            return Response({
-                "message":str(e)
-            },status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                return success_response(message="Booking created successfully.", data=serializer.data, code=201)
+            return validation_error_response(errors=serializer.errors)
+        except Exception:
+            logger.error("Booking create error", exc_info=True)
+            return server_error_response()

@@ -37,9 +37,8 @@ class Bookingmodel(Base):
     details = models.TextField()
 
     class Meta:
-        db_table = 'Booking'
-        unique_together = ['booking_time']  
-        ordering = ['-booking_time']  
+        db_table = 'booking'
+        ordering = ['-booking_time']
 
     def __str__(self):
         return f"{self.user.username} - {self.booking_time}"

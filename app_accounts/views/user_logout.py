@@ -1,25 +1,17 @@
-# Standard library
-from django.utils.timezone import now
-
-# Third-party
 from rest_framework import status
 from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from django.contrib.auth import authenticate, login
 
-# local apps
 from config.response import (
     success_response,
     error_response,
-    validation_error_response,
     server_error_response,
-    not_found_response
 )
-from config.logging import *
+from config.logging import logger
+
 
 class LogoutAPIView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -38,12 +30,8 @@ class LogoutAPIView(APIView):
                 return error_response(message="Invalid or expired refresh token")
 
             response = success_response(message="Logged out successfully")
-
-            response.delete_cookie(
-                "refresh_token",
-                samesite='Lax'
-            )
+            response.delete_cookie("refresh_token", samesite='Lax')
             return response
-        except Exception as e:
-            logger.error(str(e), exc_info=True)
+        except Exception:
+            logger.error("Logout error", exc_info=True)
             return server_error_response()
