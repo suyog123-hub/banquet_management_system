@@ -1,6 +1,33 @@
 import pytest
 from django.urls import reverse
 
+from app_accounts.models import User
+
+
+@pytest.mark.django_db
+class TestUserManagerRoles:
+    def test_created_admin_is_not_superuser(self, superadmin_user):
+        admin = User.objects.create_admin(
+            creator=superadmin_user,
+            username='newadmin',
+            email='newadmin@example.com',
+            password='AdminPass123',
+        )
+        assert admin.role == 'admin'
+        assert admin.is_staff is True
+        assert admin.is_superuser is False
+
+    def test_created_staff_is_not_superuser(self, superadmin_user):
+        staff = User.objects.create_staff(
+            creator=superadmin_user,
+            username='newstaff',
+            email='newstaff@example.com',
+            password='StaffPass123',
+        )
+        assert staff.role == 'staff'
+        assert staff.is_staff is True
+        assert staff.is_superuser is False
+
 
 @pytest.mark.django_db
 class TestRegisterUser:
