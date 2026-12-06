@@ -55,7 +55,9 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("role", "admin")
         extra_fields.setdefault("created_by", creator)
         extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
+        # Admins are staff users, not superusers. Only create_superuser may grant
+        # is_superuser, otherwise an admin could create further admins/staff.
+        extra_fields.setdefault("is_superuser", False)
 
         return self._create_user(username, email, password, **extra_fields)
 
