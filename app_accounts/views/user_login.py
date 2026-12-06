@@ -48,10 +48,10 @@ class LoginAPIView(APIView):
             attempts_key = f"login_attempts_{username}"
             lockout_key = f"lockout_{username}"
 
-                user = authenticate(request, username=username, password=password)
-                if user is not None:
-                    if not user.is_active:
-                        return forbidden_response(message={"detail": "Account is locked. Contact admin."})
+            if cache.get(lockout_key):
+                return forbidden_response(
+                    message="Too many failed attempts. Try again after 15 minutes."
+                )
 
             user = authenticate(request, username=username, password=password)
             if user is None:
@@ -69,11 +69,8 @@ class LoginAPIView(APIView):
             if not user.is_active:
                 return forbidden_response(message="Account is locked. Contact admin.")
 
-            return validation_error_response(errors=serializer.errors, message="Invalid request data")
-
-        except Exception as e:
-            logger.error(str(e), exc_info=True)
-            return server_error_response()
+            tokens = self.get_tokens_for_user(user)
+            cache.delete(attempts_key)
 
             response = success_response(
                 message="Login successful",
